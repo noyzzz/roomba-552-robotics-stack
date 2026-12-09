@@ -1,0 +1,22 @@
+# Generated distribution archives
+roomba_552_sensor_stack*.zip
+roomba_552_sensor_stack_with_reference_models/
+
+# Local caches
+__pycache__/
+*.pyc
+
+# Downloaded vendor CAD. Run reference/components/download_reference_models.ps1
+# to restore these from their official sources.
+reference/components/raspberry-pi-5-official-step.zip
+reference/components/raspberry-pi-5-official-step/
+reference/components/waveshare-ups-module-3s-step.zip
+reference/components/waveshare-ups-module-3s-step/
+reference/components/realsense-d400-depth-cameras-cad.zip
+reference/components/realsense-d400-depth-cameras-cad/
+reference/components/converted/
+
+# Superseded previews retained locally only
+stl/assembly_preview.png
+stl/assembly_with_components.png
+
