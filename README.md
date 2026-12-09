@@ -33,6 +33,11 @@ The source file is [`cad/roomba_552_sensor_stack.scad`](cad/roomba_552_sensor_st
 
 Every part except `base_full` fits a 180 x 180 mm bed.
 
+Both decks have lightening cutouts (a honeycomb in the lower deck, spokes in the
+LiDAR deck), which save about 30% of their plastic and print time. Every hole
+keeps a solid ring and the edges keep a solid frame. For solid decks, set
+`lighten_decks = false` in the SCAD file and re-export them.
+
 Recommended material: PETG or ASA (ASA only on an enclosed printer). Use four perimeters and 30% gyroid infill. Print the cover quadrants and both decks flat. Print the D415 bracket on its base flange. Do not use PLA for a robot that may sit in a hot car or direct sun.
 
 ## Bambu Lab A1 mini printing guide
@@ -57,6 +62,11 @@ Recommended Bambu Studio settings:
 - Supports: off for the decks; paint support only beneath the small snap-hook overhangs if the clip preview shows poor bridging
 - Keep the printer out of drafts; on an open frame they are the main cause of PETG lifting at the corners
 
+For a faster print without losing strength: use Bambu PETG HF with its own
+A1 mini profile, 0.24 mm layers for the decks (keep 0.20 mm for the base
+quadrants, whose snap clips need the detail), and 3 walls with 15% infill on the
+decks. Keep 4 walls on the D415 bracket, which carries the camera.
+
 Plates:
 
 - Plate 1: `clip_test.stl`. Rotate it so the broad smooth face lies on the build plate
@@ -68,8 +78,8 @@ Plates:
 - Plate 6: `lower_deck.stl` alone, with its 180 mm side along the bed's X or Y axis
    (turning it diagonally makes it wider, not narrower). Clean the plate well and
    print the first layer slowly, since there is no brim.
-- Plate 7: `lidar_deck.stl` and `d415_bracket.stl` together. Print the bracket on its
-   base flange.
+- Plate 7: `lidar_deck.stl`.
+- Plate 8: `d415_bracket.stl`, standing on its base flange.
 
 Write the quadrant's name on its underside before removing it from the plate,
 so the four are easy to match up: `base_q1` front-right, `base_q2` front-left,

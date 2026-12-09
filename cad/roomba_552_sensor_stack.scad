@@ -38,11 +38,65 @@ tower_pattern = [90, 70];
 lower_deck_z = 16;
 lidar_deck_z = 86;
 
+// Lightening cutouts in both decks: less plastic and print time. Set false for
+// solid decks. Every hole keeps a solid ring and the edges keep a solid frame.
+lighten_decks = true;
+lighten_rib = 3;      // minimum web between cutouts
+lighten_edge = 8;     // solid frame around each deck's outline
+
 module rounded_plate(size, radius) {
     hull() {
         for (x = [-size[0]/2 + radius, size[0]/2 - radius])
             for (y = [-size[1]/2 + radius, size[1]/2 - radius])
                 translate([x, y, 0]) cylinder(h=size[2], r=radius);
+    }
+}
+
+module deck_outline_2d(size, radius) {
+    hull()
+        for (x = [-size[0]/2 + radius, size[0]/2 - radius])
+            for (y = [-size[1]/2 + radius, size[1]/2 - radius])
+                translate([x, y]) circle(r=radius);
+}
+
+module hex_grid_2d(cell, pitch, extent) {
+    row = pitch * sqrt(3) / 2;
+    for (j = [-ceil(extent[1]/row) : ceil(extent[1]/row)])
+        for (i = [-ceil(extent[0]/pitch) - 1 : ceil(extent[0]/pitch) + 1])
+            translate([i * pitch + (j % 2) * pitch / 2, j * row])
+                rotate(30) circle(d=cell / cos(30), $fn=6);
+}
+
+// Removes slivers narrower than 2*r and rounds the cutout corners.
+module open_2d(r) { offset(r=r) offset(delta=-r) children(); }
+
+module ring_keepout_2d(center, spacing, d) {
+    for (x = [-spacing[0]/2, spacing[0]/2])
+        for (y = [-spacing[1]/2, spacing[1]/2])
+            translate([center[0] + x, center[1] + y]) circle(d=d);
+}
+
+module lower_deck_cutouts_2d() {
+    open_2d(2.5) difference() {
+        intersection() {
+            offset(delta=-lighten_edge) deck_outline_2d(lower_size, lower_corner_r);
+            hex_grid_2d(14, 14 + lighten_rib, lower_size / 2);
+        }
+        ring_keepout_2d([0,0], [2*base_mount_x, 2*base_mount_y], m4_clear + 10);
+        ring_keepout_2d([0,0], tower_pattern, m4_clear + 12);
+        ring_keepout_2d(pi_center, pi_pattern, m25_clear + 9);
+        ring_keepout_2d(ups_center, ups_pattern, m3_clear + 9);
+        circle(d=22 + 8);                                   // central cable hole
+        translate([-lower_size[0]/2, 29]) square([lower_size[0], 34]);  // D415 bracket flange and front edge
+        translate([-lower_size[0]/2, -28]) square([30, 38]);  // mini-DIN notch and strain-relief slots
+    }
+}
+
+module lidar_deck_cutouts_2d() {
+    open_2d(1.5) difference() {
+        difference() { circle(r=48); circle(r=21); }
+        for (a = [0:45:315]) rotate(a) translate([0, -5.5]) square([lidar_deck_d, 11]);  // LiDAR slot spokes
+        ring_keepout_2d([0,0], tower_pattern, m4_clear + 14);
     }
 }
 
@@ -131,8 +185,11 @@ module lower_deck() {
                 translate([ 3,0,0]) cylinder(h=20,d=3.5);
             }
 
-        // Ventilation/lightening slots, kept clear of all mounting patterns.
-        for (y=[-36,36])
+        if (lighten_decks)
+            translate([0,0,-eps]) linear_extrude(height=20) lower_deck_cutouts_2d();
+
+        // Ventilation slots, kept clear of all mounting patterns.
+        if (!lighten_decks) for (y=[-36,36])
             translate([-5,y,-eps]) hull() {
                 translate([-10,0,0]) cylinder(h=20,d=6);
                 translate([ 10,0,0]) cylinder(h=20,d=6);
@@ -159,6 +216,9 @@ module lidar_deck() {
 
         // Central cable passage. Side exit remains available around the plate edge.
         cylinder(h=20, d=28, center=false);
+
+        if (lighten_decks)
+            translate([0,0,-eps]) linear_extrude(height=20) lidar_deck_cutouts_2d();
     }
 }
 
