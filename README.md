@@ -16,17 +16,64 @@ The source file is [`cad/roomba_552_sensor_stack.scad`](cad/roomba_552_sensor_st
 ## Print these parts
 
 1. `clip_test` first
-2. `base_full` on a Bambu Lab H2D or other 320+ mm printer
+2. The base: `base_full` on a printer with a bed of 295 mm or more (Bambu Lab H2D),
+   or `base_q1`, `base_q2`, `base_q3` and `base_q4` on a smaller one (Bambu Lab A1 mini)
 3. `lower_deck`
 4. `lidar_deck`
 5. `d415_bracket`
 
-For printers smaller than 295 mm, print `base_q1`, `base_q2`, `base_q3`, and
-`base_q4` instead of `base_full`.
+| Part | Size (mm) | H2D | A1 mini |
+|---|---|---|---|
+| `clip_test` | 31 x 38 x 13 | yes | yes |
+| `base_full` | 294 x 286 x 13 | yes | no, print the quadrants |
+| `base_q1` to `base_q4` | 147 x 144 x 13 each | yes | yes, one per plate |
+| `lower_deck` | 180 x 120 x 4 | yes | yes |
+| `lidar_deck` | 130 diameter x 4 | yes | yes |
+| `d415_bracket` | 116 x 24 x 38 | yes | yes |
 
-The four base pieces are each smaller than 170 x 170 mm. The largest other part is 195 x 120 mm, so everything fits a typical 220 x 220 mm printer.
+Every part except `base_full` fits a 180 x 180 mm bed.
 
-Recommended material: PETG or ASA. Use four perimeters and 30% gyroid infill. Print the cover quadrants and both decks flat. Print the D415 bracket on its base flange. Do not use PLA for a robot that may sit in a hot car or direct sun.
+Recommended material: PETG or ASA (ASA only on an enclosed printer). Use four perimeters and 30% gyroid infill. Print the cover quadrants and both decks flat. Print the D415 bracket on its base flange. Do not use PLA for a robot that may sit in a hot car or direct sun.
+
+## Bambu Lab A1 mini printing guide
+
+The A1 mini has a 180 x 180 x 180 mm build volume, so print the base as the four
+quadrants instead of `base_full`. The quadrants are joined into one rigid cover
+by the lower deck during assembly.
+
+The A1 mini is an open-frame printer, so use PETG, not ASA or ABS, which warp
+without an enclosure.
+
+Recommended Bambu Studio settings:
+
+- Printer: Bambu Lab A1 mini, 0.4 mm nozzle
+- Plate: textured PEI, cleaned with dish soap and water
+- Filament: PETG or PETG-HF
+- Layer height: 0.20 mm
+- Wall loops: 4
+- Top and bottom shell layers: 5
+- Sparse infill: 30% gyroid
+- Brim: 5 mm on each base quadrant; none on the lower deck (it is the full 180 mm bed width, so there is no room for one); 3 mm on the D415 bracket if needed
+- Supports: off for the decks; paint support only beneath the small snap-hook overhangs if the clip preview shows poor bridging
+- Keep the printer out of drafts; on an open frame they are the main cause of PETG lifting at the corners
+
+Plates:
+
+- Plate 1: `clip_test.stl`. Rotate it so the broad smooth face lies on the build plate
+   and the retaining clip points upward. Test it on the Roomba before printing
+   the rest, as described in the H2D guide below.
+- Plates 2 to 5: `base_q1.stl` to `base_q4.stl`, one per plate. Use **Lay on Face** on
+   the broad smooth face so the clips point upward. Center each piece on the
+   plate; at 147 x 144 mm it leaves about 15 mm each side.
+- Plate 6: `lower_deck.stl` alone, with its 180 mm side along the bed's X or Y axis
+   (turning it diagonally makes it wider, not narrower). Clean the plate well and
+   print the first layer slowly, since there is no brim.
+- Plate 7: `lidar_deck.stl` and `d415_bracket.stl` together. Print the bracket on its
+   base flange.
+
+Write the quadrant's name on its underside before removing it from the plate,
+so the four are easy to match up: `base_q1` front-right, `base_q2` front-left,
+`base_q3` rear-left, `base_q4` rear-right (front is the camera side).
 
 ## Bambu Lab H2D printing guide
 

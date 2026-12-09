@@ -18,14 +18,14 @@ m4_clear = 4.5;
 m3_clear = 3.4;
 m25_clear = 2.9;
 
-// Deck geometry
-lower_size = [195, 120, 4];
+// Deck geometry. 180 mm long so the deck fits a 180 x 180 mm bed (Bambu Lab A1 mini).
+lower_size = [180, 120, 4];
 lower_corner_r = 10;
 base_mount_x = 80;
 base_mount_y = 45;
 
 // Raspberry Pi 5: 85 x 56 mm PCB, 58 x 49 mm mounting pattern.
-pi_center = [-49, 0];
+pi_center = [-47, 0]; // keeps the 85 mm PCB inside the 180 mm deck
 pi_pattern = [58, 49];
 
 // Waveshare UPS Module 3S: 60 x 93 mm, 46 x 86 mm mounting pattern.
@@ -69,7 +69,7 @@ module base_with_mount_holes() {
     }
 }
 
-// Four pieces fit a common 220 x 220 mm printer. The lower deck ties them together.
+// Four pieces fit a 180 x 180 mm printer (Bambu Lab A1 mini). The lower deck ties them together.
 module base_quadrant(xsign=1, ysign=1) {
     intersection() {
         base_with_mount_holes();
