@@ -21,6 +21,7 @@ The source file is [`cad/roomba_552_sensor_stack.scad`](cad/roomba_552_sensor_st
 3. `lower_deck`
 4. `lidar_deck`
 5. `d415_bracket`
+6. `standoffs`, all 16 spacers on one plate
 
 | Part | Size (mm) | H2D | A1 mini |
 |---|---|---|---|
@@ -30,6 +31,7 @@ The source file is [`cad/roomba_552_sensor_stack.scad`](cad/roomba_552_sensor_st
 | `lower_deck` | 180 x 120 x 4 | yes | yes |
 | `lidar_deck` | 130 diameter x 4 | yes | yes |
 | `d415_bracket` | 116 x 24 x 38 | yes | yes |
+| `standoffs` | 58 x 56 x 66 | yes | yes |
 
 Every part except `base_full` fits a 180 x 180 mm bed.
 
@@ -115,10 +117,27 @@ deck, LiDAR deck, and D415 bracket on a second plate.
 
 ## Fasteners
 
-- 4 x M4 x 6 button-head screws plus 4 x M4 x 12 female-female standoffs: cover to lower deck. Each screw sits in a recess in the pad under the cover, so its head stays clear of the Roomba
-- 4 x M4 screws plus 65–70 mm standoffs: lower deck to LiDAR deck
-- 4 x M2.5 screws plus 6 mm standoffs: Raspberry Pi 5
-- 4 x M3 screws plus 6 mm nonconductive standoffs: Waveshare UPS
+The standoffs are printed spacer tubes (`standoffs.stl`). A screw passes
+through each one into a nut on the far side, so the plastic is only squeezed and
+no printed thread carries load. Metal female-female standoffs of the same
+lengths also work, with shorter screws.
+
+| Joint | Printed spacers | Screws and nuts |
+|---|---|---|
+| Cover to lower deck | 4 x 16 mm, M4 | 4 x M4 x 30 button-head, washer and nyloc on top of the deck. The head sits in the recess in the pad under the cover, clear of the Roomba |
+| Lower deck to LiDAR deck | 4 x 66 mm, M4 | 4 x M4 x 80 with a plain nut and threadlocker, or M4 threaded rod with a nut at each end |
+| Raspberry Pi 5 | 4 x 6 mm, M2.5 | 4 x M2.5 x 16, nut under the deck |
+| Waveshare UPS | 4 x 6 mm, M3 | 4 x M3 x 16, nut under the deck. Plastic spacers are nonconductive, which the UPS needs |
+
+To use M4 heat-set inserts in the tall spacers instead of a long screw, enlarge
+the hole at each end to the insert's size before exporting.
+
+Print the standoffs plate upright, as exported, so the screws squeeze the
+layers together: 6 walls (which makes the tubes solid), 0.20 mm layers, 5 mm
+brim for the 66 mm spacers. Printing all 16 together gives each layer time to
+cool. If the tall ones wobble near the top, raise the filament's minimum layer
+time.
+
 - 2 x M4 screws and nuts: D415 bracket to lower deck
 - 2 x M3x6 screws: D415 to bracket; do not exceed 3 mm insertion into the camera
 - 4 x M2.5 x 8 screws: RPLIDAR C1 to the LiDAR deck (through 4 mm of deck, at most 4 mm into the LiDAR, per the SLAMTEC datasheet)
@@ -163,7 +182,7 @@ on. Set `strong_clips = false` in the SCAD file to restore the original clips.
 ## Assembly order
 
 1. Print one base quadrant first and check that its factory-style clip engages and releases cleanly. Do not force a tight clip. Then test-fit all four quadrants with the Roomba powered off.
-2. Place the four 12 mm standoffs through the quadrant mounting holes, then attach the lower deck. This ties the four quadrants into one rigid cover.
+2. Place the four 16 mm spacers on the quadrant mounting holes, then attach the lower deck. This ties the four quadrants into one rigid cover.
 3. Mount the Pi and UPS on their standoffs. Keep the UPS acrylic insulating plate installed because its underside contains exposed conductors.
 4. Bolt the D415 bracket to the two front holes and attach the camera with M3x6 screws.
 5. Install the four tall standoffs and the LiDAR deck.

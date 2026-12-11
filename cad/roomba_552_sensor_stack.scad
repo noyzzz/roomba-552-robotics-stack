@@ -8,7 +8,7 @@
 */
 
 $fn = 64;
-part = "assembly"; // assembly, clip_test, base_full, base_q1..base_q4, lower_deck, lidar_deck, d415_bracket
+part = "assembly"; // assembly, clip_test, base_full, base_q1..base_q4, lower_deck, lidar_deck, d415_bracket, standoffs
 
 base_mesh = "../reference/base-faceplate/files/irobot_cover_v4.stl";
 
@@ -330,6 +330,35 @@ module d415_bracket() {
     }
 }
 
+// Printed spacer tubes, used in place of metal standoffs: a screw runs through
+// each one into a nut on the far side, so no printed thread carries load.
+// [hole, outer diameter, length, count]
+spacer_set = [
+    [m4_clear,  9, lower_deck_z, 4],  // cover to lower deck
+    [m4_clear, 10, lidar_deck_z - lower_deck_z - lower_size[2], 4],  // lower deck to LiDAR deck
+    [m25_clear, 6, 6, 4],  // Raspberry Pi 5
+    [m3_clear,  7, 6, 4],  // Waveshare UPS
+];
+spacer_pitch = 16;
+
+module spacer(hole, od, len) {
+    c = 0.4;  // chamfer at both ends; the bottom one offsets elephant's foot
+    difference() {
+        hull() {
+            translate([0,0,c]) cylinder(h=len-2*c, d=od);
+            cylinder(h=len, d=od-2*c);
+        }
+        translate([0,0,-eps]) cylinder(h=len+2*eps, d=hole);
+    }
+}
+
+module standoffs() {
+    for (r=[0:len(spacer_set)-1])
+        for (i=[0:spacer_set[r][3]-1])
+            translate([i*spacer_pitch, -r*spacer_pitch, 0])
+                spacer(spacer_set[r][0], spacer_set[r][1], spacer_set[r][2]);
+}
+
 module preview_standoff_pattern(spacing, z0, height, diameter=8) {
     for (x=[-spacing[0]/2,spacing[0]/2])
         for (y=[-spacing[1]/2,spacing[1]/2])
@@ -396,4 +425,5 @@ else if (part == "base_q4") base_quadrant( 1,-1);
 else if (part == "lower_deck") lower_deck();
 else if (part == "lidar_deck") lidar_deck();
 else if (part == "d415_bracket") d415_bracket();
+else if (part == "standoffs") standoffs();
 
