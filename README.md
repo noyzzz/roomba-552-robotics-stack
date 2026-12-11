@@ -8,7 +8,7 @@ Waveshare UPS Module 3S, Intel RealSense D415, and an RPLIDAR.
 This design replaces the removed Roomba 500/600-series top cover and adds a rigid two-level robotics stack:
 
 - lower deck: Raspberry Pi 5, Waveshare UPS Module 3S and front-facing RealSense D415;
-- upper deck: centered RPLIDAR with an unobstructed 360-degree scan plane;
+- upper deck: centered RPLIDAR C1 with an unobstructed 360-degree scan plane;
 - base: four printable quadrants using the original cover's four snap clips, with no holes drilled into the Roomba.
 
 The source file is [`cad/roomba_552_sensor_stack.scad`](cad/roomba_552_sensor_stack.scad). Set the `part` variable at the top before rendering and exporting each STL.
@@ -38,7 +38,7 @@ LiDAR deck), which save about 30% of their plastic and print time. Every hole
 keeps a solid ring and the edges keep a solid frame. For solid decks, set
 `lighten_decks = false` in the SCAD file and re-export them.
 
-Recommended material: PETG or ASA (ASA only on an enclosed printer). Use four perimeters and 30% gyroid infill. Print the cover quadrants and both decks flat. Print the D415 bracket on its base flange. Do not use PLA for a robot that may sit in a hot car or direct sun.
+Recommended material: PETG or ASA (ASA only on an enclosed printer). Use four perimeters and 30% gyroid infill. Print the cover quadrants and both decks flat. Print the D415 bracket on its base flange. Do not use PLA: besides softening in a hot car or direct sun, PLA snap clips are brittle and can break while the cover is pushed on. Test `clip_test` on the Roomba before printing the base.
 
 ## Bambu Lab A1 mini printing guide
 
@@ -115,13 +115,13 @@ deck, LiDAR deck, and D415 bracket on a second plate.
 
 ## Fasteners
 
-- 4 x M4 screws plus 12 mm standoffs: cover quadrants to lower deck
+- 4 x M4 x 6 button-head screws plus 4 x M4 x 12 female-female standoffs: cover to lower deck. Each screw sits in a recess in the pad under the cover, so its head stays clear of the Roomba
 - 4 x M4 screws plus 65–70 mm standoffs: lower deck to LiDAR deck
 - 4 x M2.5 screws plus 6 mm standoffs: Raspberry Pi 5
 - 4 x M3 screws plus 6 mm nonconductive standoffs: Waveshare UPS
 - 2 x M4 screws and nuts: D415 bracket to lower deck
 - 2 x M3x6 screws: D415 to bracket; do not exceed 3 mm insertion into the camera
-- RPLIDAR fasteners: select after confirming the exact RPLIDAR model
+- 4 x M2.5 x 8 screws: RPLIDAR C1 to the LiDAR deck (through 4 mm of deck, at most 4 mm into the LiDAR, per the SLAMTEC datasheet)
 
 Use washers under all screw heads that touch printed plastic. Use nyloc nuts or medium-strength removable threadlocker on the robot-frame fasteners.
 
@@ -129,11 +129,11 @@ Use washers under all screw heads that touch printed plastic. Use nyloc nuts or 
 
 - The four dark-grey base quadrants replace the Roomba 552 decorative faceplate. Their molded underside snap clips engage the original 500-series chassis locations. No holes are drilled in the Roomba.
 - The orange lower deck bolts across all four base quadrants and locks them into one rigid assembly.
-- The Raspberry Pi 5 mounts on the left side of the lower deck.
-- The Waveshare UPS Module 3S and its three 18650 cells mount on the right side of the lower deck.
+- The Raspberry Pi 5 mounts on the right side of the lower deck, next to the Roomba's mini-DIN port.
+- The Waveshare UPS Module 3S and its three 18650 cells mount on the left side of the lower deck.
 - The RealSense D415 mounts horizontally in the black bracket at the front, with its lenses facing forward.
 - The RPLIDAR sits on the blue circular upper deck so its 360-degree scan is unobstructed.
-- The Roomba 7-pin mini-DIN area remains open through the replacement faceplate. A side-open notch in the lower deck lets the cable reach the Pi, and two nearby slots provide cable-tie strain relief.
+- The Roomba 7-pin mini-DIN port is on the right, just behind the centre (seen from above, front forward). It remains open through the replacement faceplate. A side-open notch in the lower deck lets the cable reach the Pi, and two nearby slots provide cable-tie strain relief.
 
 The official Pi 5 and UPS source STEP files and RealSense D415 source CAD can be downloaded under `reference/components`. They are reference models, not printable parts. The OpenSCAD preview uses lightweight component envelopes so it remains responsive.
 
@@ -152,14 +152,22 @@ The RPLIDAR body is currently a generic 100 mm clearance envelope. Replace it wi
 
 There is no verified public full-body Roomba 552 CAD model in this project. The interface comes from the exact 500/600-series replacement-faceplate geometry, so test one printed clip before committing to the whole assembly.
 
+## Snap clips
+
+The cover's four snap clips are rebuilt from the original 1.2 mm strips: the rim is
+cut back around each clip so the whole clip can flex, the clip tapers from 1.6 mm at
+the root to 1.0 mm at the tip, and both root corners are filleted. The outer face and
+barb are unchanged, so they latch the same way, but they strain about 30% less going
+on. Set `strong_clips = false` in the SCAD file to restore the original clips.
+
 ## Assembly order
 
 1. Print one base quadrant first and check that its factory-style clip engages and releases cleanly. Do not force a tight clip. Then test-fit all four quadrants with the Roomba powered off.
 2. Place the four 12 mm standoffs through the quadrant mounting holes, then attach the lower deck. This ties the four quadrants into one rigid cover.
 3. Mount the Pi and UPS on their standoffs. Keep the UPS acrylic insulating plate installed because its underside contains exposed conductors.
 4. Bolt the D415 bracket to the two front holes and attach the camera with M3x6 screws.
-5. Install the four tall standoffs and the universal LiDAR deck.
-6. Mount the RPLIDAR only after confirming its hole pattern. Route USB and power cables through the central openings and secure them for strain relief.
+5. Install the four tall standoffs and the LiDAR deck.
+6. Mount the RPLIDAR C1 on its four M2.5 holes (43 mm square). Route USB and power cables through the central openings and secure them for strain relief.
 7. Add a removable safety tether from the tower to a structural chassis point. Do not tether to the movable bumper, carry handle, CLEAN button, or wiring.
 
 The RPLIDAR must remain on the uppermost level. A plate, camera, cable or standoff crossing its scan plane will create a blind sector.

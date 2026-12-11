@@ -24,13 +24,40 @@ lower_corner_r = 10;
 base_mount_x = 80;
 base_mount_y = 45;
 
-// Raspberry Pi 5: 85 x 56 mm PCB, 58 x 49 mm mounting pattern.
-pi_center = [-47, 0]; // keeps the 85 mm PCB inside the 180 mm deck
+// Roomba 7-pin mini-DIN (OI) port, seen from above with +Y forward: right of
+// centre, slightly to the rear (checked against the installed-cover photo).
+minidin_pos = [86, -10];
+
+// Raspberry Pi 5: 85 x 56 mm PCB, 58 x 49 mm mounting pattern. On the port side,
+// and kept inside the 180 mm deck.
+pi_center = [47, 0];
 pi_pattern = [58, 49];
 
 // Waveshare UPS Module 3S: 60 x 93 mm, 46 x 86 mm mounting pattern.
-ups_center = [48, 0];
+ups_center = [-48, 0];
 ups_pattern = [46, 86];
+
+// RPLIDAR C1: 55.6 mm square base, 4 x M2.5 on a 43 mm square; screws may enter
+// the LiDAR at most 4 mm (SLAMTEC datasheet). "universal" restores radial slots.
+lidar_mount = "C1";
+c1_pattern = [43, 43];
+
+// Base snap clips. The source mesh's clips are 1.2 mm strips partly buried in
+// the rim bevel; strong_clips replaces them with freed, tapered, filleted clips
+// with the same outer face and barb, so they latch the same way but strain
+// about 30% less on insertion.
+strong_clips = true;
+clip_angles = [35.5, 144.5, 218.3, 321.7];  // from irobot_cover_v4.scad
+clip_root_t = 1.6;
+clip_tip_t = 1.0;
+clip_fillet = 1.0;
+clip_gap = 1.0;          // free space beside the clip so it can flex
+
+// Pads under the four base standoff holes: flush with the cover's 4 mm rim, with
+// a recess from below for an M4 button-head screw.
+base_pad_d = 16;
+base_pad_h = 4;
+m4_button_recess = [8.6, 2.4];  // diameter, depth
 
 // Upper deck and tower
 lidar_deck_d = 130;
@@ -88,7 +115,7 @@ module lower_deck_cutouts_2d() {
         ring_keepout_2d(ups_center, ups_pattern, m3_clear + 9);
         circle(d=22 + 8);                                   // central cable hole
         translate([-lower_size[0]/2, 29]) square([lower_size[0], 34]);  // D415 bracket flange and front edge
-        translate([-lower_size[0]/2, -28]) square([30, 38]);  // mini-DIN notch and strain-relief slots
+        translate([lower_size[0]/2 - 30, -28]) square([30, 38]);  // mini-DIN notch and strain-relief slots
     }
 }
 
@@ -107,19 +134,65 @@ module hole_pattern(center, spacing, diameter, height=20) {
                 cylinder(h=height, d=diameter);
 }
 
+// Clip geometry in the source mesh's own frame (clips toward +Z, plate 0..1.2).
+src_plate_t = 1.2;
+src_clip_x = 144.35;   // inner face of the original 1.2 mm clip
+src_clip_y = -2.5;
+src_clip_w = 6;
+src_clip_h = 13;
+
+module clip_relief() {
+    xo = src_clip_x + 1.2;
+    translate([xo - clip_root_t - clip_fillet - 0.5, src_clip_y - clip_gap, src_plate_t])
+        cube([4 + clip_root_t + clip_fillet, src_clip_w + 2*clip_gap, src_clip_h + 2]);
+}
+
+module strong_clip() {
+    xo = src_clip_x + 1.2;           // outer face, unchanged
+    xi0 = xo - clip_root_t;
+    xi1 = xo - clip_tip_t;
+    zr = src_plate_t;
+    f = clip_fillet;
+    profile = concat(
+        [[xi0 - f, 0.4], [xo + f, 0.4]],
+        [for (a = [270:-15:180]) [xo + f + f*cos(a), zr + f + f*sin(a)]],
+        [[xo, src_clip_h], [xi1, src_clip_h]],
+        [for (a = [0:-15:-90]) [xi0 - f + f*cos(a), zr + f + f*sin(a)]]
+    );
+    translate([0, src_clip_y + src_clip_w, 0]) rotate([90,0,0])
+        linear_extrude(height=src_clip_w) polygon(profile);
+    // Barb exactly as in irobot_cover_v4.scad.
+    translate([src_clip_x, src_clip_y, 0]) translate([1,0,10]) rotate([0,-20,0])
+        cube([1, src_clip_w, 2.5]);
+}
+
 module base_with_mount_holes() {
     difference() {
-        // Source mesh is modeled with its clips in +Z. Flip it so the smooth
-        // face is upward and the 13 mm factory-style clips enter the Roomba.
-        mirror([0,0,1]) import(base_mesh, convexity=10);
+        union() {
+            // Source mesh is modelled clips-up. Turn it over (a rotation, not a
+            // mirror) so the smooth face is up, the clips enter the Roomba and
+            // the cable hole lands over the mini-DIN port.
+            rotate([0,180,0]) {
+                difference() {
+                    import(base_mesh, convexity=10);
+                    if (strong_clips) for (a = clip_angles) rotate(a) clip_relief();
+                }
+                if (strong_clips) for (a = clip_angles) rotate(a) strong_clip();
+            }
+            for (x=[-base_mount_x,base_mount_x])
+                for (y=[-base_mount_y,base_mount_y])
+                    translate([x,y,-base_pad_h]) cylinder(h=base_pad_h, d=base_pad_d);
+        }
 
-        // Through-holes must span the negative-Z clip geometry.
         for (x=[-base_mount_x,base_mount_x])
-            for (y=[-base_mount_y,base_mount_y])
+            for (y=[-base_mount_y,base_mount_y]) {
                 translate([x,y,-20]) cylinder(h=50,d=m4_clear);
+                translate([x,y,-base_pad_h-eps])
+                    cylinder(h=m4_button_recess[1]+eps, d=m4_button_recess[0]);
+            }
 
         // Keep the Roomba 7-pin mini-DIN/cable area open and removable.
-        translate([-86,-10,-20]) cylinder(h=50,d=22);
+        translate([minidin_pos[0],minidin_pos[1],-20]) cylinder(h=50,d=22);
     }
 }
 
@@ -140,7 +213,7 @@ module base_quadrant(xsign=1, ysign=1) {
 module clip_test() {
     intersection() {
         base_with_mount_holes();
-        translate([101,64,-20]) cube([38,38,25]);
+        translate([-139,64,-20]) cube([38,38,25]);
     }
 }
 
@@ -174,13 +247,13 @@ module lower_deck() {
         // Side-open route directly above the Roomba OI mini-DIN connector.
         // The plug can be removed without taking apart the tower.
         hull() {
-            translate([-86,-10,-eps]) cylinder(h=20,d=22);
-            translate([-105,-10,-eps]) cylinder(h=20,d=22);
+            translate([minidin_pos[0],minidin_pos[1],-eps]) cylinder(h=20,d=22);
+            translate([minidin_pos[0]+19,minidin_pos[1],-eps]) cylinder(h=20,d=22);
         }
 
         // Pair of slots for a small reusable cable tie / strain relief.
         for (y=[-18,-2])
-            translate([-70,y,-eps]) hull() {
+            translate([minidin_pos[0]-16,y,-eps]) hull() {
                 translate([-3,0,0]) cylinder(h=20,d=3.5);
                 translate([ 3,0,0]) cylinder(h=20,d=3.5);
             }
@@ -211,8 +284,10 @@ module lidar_deck() {
         // Tower mounting holes.
         hole_pattern([0,0], tower_pattern, m4_clear);
 
-        // Universal radial slots for common RPLIDAR A/C/S-series bases.
-        for (a=[0,45,90,135,180,225,270,315]) radial_slot(a);
+        if (lidar_mount == "C1")
+            hole_pattern([0,0], c1_pattern, m25_clear);
+        else  // radial slots for other RPLIDAR A/C/S-series bases
+            for (a=[0,45,90,135,180,225,270,315]) radial_slot(a);
 
         // Central cable passage. Side exit remains available around the plate edge.
         cylinder(h=20, d=28, center=false);
