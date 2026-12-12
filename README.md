@@ -2,6 +2,11 @@
 
 ![Corrected assembly preview](stl/assembly_corrected.png)
 
+![Rear, rear-right, right and left views of the assembly](stl/assembly_views.png)
+
+Rear, rear-right, right and left views. The printed parts come from the STLs; the
+Pi 5, UPS, D415 and RPLIDAR C1 are size-accurate stand-in blocks.
+
 Parametric, printable two-level robotics stack for a Roomba 552, Raspberry Pi 5,
 Waveshare UPS Module 3S, Intel RealSense D415, and an RPLIDAR.
 
